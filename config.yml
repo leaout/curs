@@ -61,9 +61,6 @@ kol_intent:
   posts_path: data/kol_intent/posts.csv
   prices_path: data/kol_intent/prices.csv
   output_dir: data/kol_intent/reports
-  use_finbert: true
-  model_name: ProsusAI/finbert
-  local_files_only: true  # 无本地模型时 warning 后走规则；false 允许下载
   holding_days: 5
   tickers: []  # prices_path 为空时通过现有公开行情接口读取
   price_count: 250

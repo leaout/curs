@@ -4,7 +4,6 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 import pandas as pd
 
@@ -25,9 +24,8 @@ class KOLIntentTests(unittest.TestCase):
     def posts(self, rows):
         return pd.DataFrame(rows, columns=['timestamp', 'ticker', 'text'])
 
-    def test_finbert_failure_falls_back_and_filters(self):
-        with patch.dict('sys.modules', {'torch': None}), self.assertLogs('curs.kol_intent.extractor', level='WARNING'):
-            extractor = IntentExtractor()
+    def test_keyword_extraction_and_filters(self):
+        extractor = IntentExtractor()
         posts = self.posts([
             (self.days[0], 'AAA', 'buy AAA'), (self.days[0], 'BBB', '看空，减仓'),
             (self.days[0], 'MISSING', 'buy'), (self.days[0], 'AAA', 'not buy'),
@@ -41,7 +39,7 @@ class KOLIntentTests(unittest.TestCase):
     def test_signal_dates_reversal_deduplication_and_holding_period(self):
         posts = self.posts([(self.days[0], 'AAA', 'buy'), (self.days[1], 'AAA', 'buy'),
                             (self.days[2], 'AAA', 'sell'), (self.days[0], 'BBB', '买入')])
-        events, _ = IntentExtractor(False).extract(posts, {'AAA', 'BBB'})
+        events, _ = IntentExtractor().extract(posts, {'AAA', 'BBB'})
         trades, daily = generate_trades(events, self.prices)
         aaa = trades[trades['ticker'] == 'AAA'].iloc[0]
         bbb = trades[trades['ticker'] == 'BBB'].iloc[0]
@@ -56,7 +54,7 @@ class KOLIntentTests(unittest.TestCase):
         prices = self.prices.copy()
         for index, day in enumerate(self.days):
             prices.loc[(prices['ticker'] == 'AAA') & (prices['timestamp'] == day), ['open', 'close']] = 100 * 1.02 ** index
-        events, _ = IntentExtractor(False).extract(self.posts([(self.days[3], 'AAA', 'long')]), {'AAA'})
+        events, _ = IntentExtractor().extract(self.posts([(self.days[3], 'AAA', 'long')]), {'AAA'})
         study, curve = event_study(events, prices)
         self.assertAlmostEqual(study.iloc[0]['car'], .07)
         self.assertAlmostEqual(curve.iloc[-1]['mean_car'], .07)
@@ -66,7 +64,7 @@ class KOLIntentTests(unittest.TestCase):
         prices = self.prices[self.prices['ticker'] == 'AAA'].copy()
         prices.loc[prices['timestamp'] >= self.days[1], ['open', 'close']] = 200
         prices.loc[prices['timestamp'] >= self.days[2], ['open', 'close']] = 220
-        events, _ = IntentExtractor(False).extract(self.posts([(self.days[0], 'AAA', 'buy')]), {'AAA'})
+        events, _ = IntentExtractor().extract(self.posts([(self.days[0], 'AAA', 'buy')]), {'AAA'})
         trades, daily = generate_trades(events, prices, holding_days=1)
         self.assertEqual(daily.iloc[1]['daily_return'], 0)
         self.assertAlmostEqual(daily.iloc[2]['daily_return'], .1)
@@ -75,21 +73,21 @@ class KOLIntentTests(unittest.TestCase):
     def test_missing_entry_exit_and_open_end(self):
         prices = self.prices[~((self.prices['ticker'] == 'AAA') &
                                   (self.prices['timestamp'] == self.days[6]))]
-        events, _ = IntentExtractor(False).extract(self.posts([(self.days[0], 'AAA', 'buy')]), {'AAA'})
+        events, _ = IntentExtractor().extract(self.posts([(self.days[0], 'AAA', 'buy')]), {'AAA'})
         trades, _ = generate_trades(events, prices)
         self.assertEqual(trades.iloc[0]['exit_date'], self.days[7])
-        late, _ = IntentExtractor(False).extract(self.posts([(self.days[-2], 'AAA', 'buy')]), {'AAA'})
+        late, _ = IntentExtractor().extract(self.posts([(self.days[-2], 'AAA', 'buy')]), {'AAA'})
         trades, _ = generate_trades(late, prices)
         self.assertEqual(trades.iloc[0]['reason'], 'open_at_end')
         self.assertTrue(pd.isna(trades.iloc[0]['exit_date']))
-        missing, _ = IntentExtractor(False).extract(self.posts([(self.days[5], 'AAA', 'buy')]), {'AAA'})
+        missing, _ = IntentExtractor().extract(self.posts([(self.days[5], 'AAA', 'buy')]), {'AAA'})
         trades, _ = generate_trades(missing, prices)
         self.assertTrue(trades.empty)
 
     def test_report_comparison_export_and_empty_events(self):
         posts = self.posts([(self.days[2], 'AAA', 'great profit'), (self.days[3], 'AAA', 'buy'),
                             (self.days[4], 'AAA', 'sell')])
-        result = analyze(posts, self.prices, {'use_finbert': False})
+        result = analyze(posts, self.prices)
         self.assertEqual(result['report']['intent']['uer'], 0)
         self.assertEqual(result['report']['sentiment']['uer'], 1)
         self.assertEqual(result['report']['intent']['drr'], 1)
@@ -97,7 +95,7 @@ class KOLIntentTests(unittest.TestCase):
             export_report(result, Path(directory))
             for filename in ('report.json', 'report.md', 'mean_car.png', 'trades.csv', 'intent_events.csv'):
                 self.assertTrue((Path(directory) / filename).is_file())
-        empty = analyze(self.posts([(self.days[0], 'AAA', 'no opinion')]), self.prices, {'use_finbert': False})
+        empty = analyze(self.posts([(self.days[0], 'AAA', 'no opinion')]), self.prices)
         self.assertIsNone(empty['report']['intent']['uer'])
         self.assertEqual(empty['report']['intent']['cumulative_return'], 0)
         self.assertTrue(empty['event_study'].empty)

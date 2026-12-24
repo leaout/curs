@@ -2,7 +2,6 @@
 """Explicit directional intent plus a separate sentiment-only comparator."""
 
 import hashlib
-import logging
 import re
 
 import numpy as np
@@ -10,7 +9,6 @@ import pandas as pd
 
 from curs.kol_intent.data import local_timestamp, ticker_code
 
-logger = logging.getLogger(__name__)
 EVENT_COLUMNS = ['event_id', 'timestamp', 'ticker', 'direction', 'confidence',
                  'text_embedding', 'text', 'evidence', 'backend', 'supported_long']
 LONG = r'\b(?:buy|long|bullish)\b|看多|买入|加仓'
@@ -39,42 +37,12 @@ def fallback_embedding(text: str) -> list[float]:
 
 
 class IntentExtractor:
-    """Lazily load FinBERT; model/import/inference failure falls back to rules."""
+    """Extract explicit intent and keyword sentiment without model dependencies."""
 
-    def __init__(self, use_finbert: bool = True, model_name: str = 'ProsusAI/finbert',
-                 local_files_only: bool = True) -> None:
-        self.backend = 'keywords'
-        self.tokenizer = self.model = self.torch = None
-        if use_finbert:
-            try:
-                import torch
-                from transformers import AutoModelForSequenceClassification, AutoTokenizer
-                self.tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=local_files_only)
-                self.model = AutoModelForSequenceClassification.from_pretrained(model_name, local_files_only=local_files_only)
-                self.model.eval()
-                self.torch = torch
-                self.backend = 'finbert'
-            except Exception:
-                logger.warning('FinBERT unavailable; continuing with keyword rules', exc_info=True)
+    backend = 'keywords'
 
     def features(self, text: str) -> tuple[str, float, list[float]]:
-        """Return sentiment, its probability, and pooled model or hash features."""
-        if self.model is not None:
-            try:
-                inputs = self.tokenizer(text, return_tensors='pt', truncation=True, max_length=512)
-                with self.torch.no_grad():
-                    output = self.model(**inputs, output_hidden_states=True)
-                probabilities = output.logits.softmax(dim=-1)[0]
-                index = int(probabilities.argmax())
-                label = self.model.config.id2label[index].lower()
-                direction = {'positive': 'long', 'negative': 'short', 'neutral': 'neutral'}[label]
-                mask = inputs['attention_mask'].unsqueeze(-1)
-                pooled = (output.hidden_states[-1] * mask).sum(dim=1) / mask.sum(dim=1)
-                return direction, float(probabilities[index]), pooled[0].tolist()
-            except Exception:
-                logger.warning('FinBERT inference failed; continuing with keyword rules', exc_info=True)
-                self.model = None
-                self.backend = 'keywords'
+        """Return keyword sentiment, its heuristic score and a stable hash vector."""
         positive = bool(re.search(LONG + r'|\b(?:good|great|profit|optimistic)\b|利好|盈利|乐观', text, re.I))
         negative = bool(re.search(SHORT + r'|\b(?:bad|loss|pessimistic)\b|利空|亏损|悲观', text, re.I))
         direction = 'neutral' if positive == negative else 'long' if positive else 'short'

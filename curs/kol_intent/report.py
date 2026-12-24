@@ -36,9 +36,7 @@ def analyze(posts: pd.DataFrame, prices: pd.DataFrame, config: dict | None = Non
     """Produce events, simulated trades, daily returns, CAR and both baselines."""
     options = config or {}
     prices = prepare_prices(prices)
-    extractor = IntentExtractor(use_finbert=options.get('use_finbert', True),
-                                model_name=options.get('model_name', 'ProsusAI/finbert'),
-                                local_files_only=options.get('local_files_only', True))
+    extractor = IntentExtractor()
     events, sentiment_events = extractor.extract(posts, set(prices['ticker']))
     trades, daily = generate_trades(events, prices, options.get('holding_days', 5))
     sentiment_trades, sentiment_daily = generate_trades(sentiment_events, prices, options.get('holding_days', 5))
@@ -55,7 +53,7 @@ def analyze(posts: pd.DataFrame, prices: pd.DataFrame, config: dict | None = Non
                                          'Missing valuations carry last close; open trades remain marked to market.',
                                          'Input prices must use a consistent adjustment and point-in-time universe.',
                                          'UER uses explicit keyword evidence, not human-labeled intent accuracy.',
-                                         'FinBERT sentiment is separate from explicit directional intent; Chinese quality is not guaranteed.']))
+                                         'Keyword sentiment is separate from explicit directional intent; scores are heuristic.']))
 
 
 def export_report(result: dict, output_dir: Path) -> None:

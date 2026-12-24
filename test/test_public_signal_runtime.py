@@ -135,6 +135,7 @@ class SignalOnlyTests(unittest.TestCase):
         context.order_tracker.get_pending_orders.return_value = []
         context.profit_stats = MagicMock()
         context.pre_ticks = {}
+        context.trade_records = {}
         context.stock_base_info = {'600001.SH': {'name': '测试股份', 'limit_up_price': 11}}
         context.daily_signaled_stocks = set()
         context.hot_stocks = {'600001.SH'}
