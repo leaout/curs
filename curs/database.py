@@ -20,7 +20,7 @@ def _load_db_config():
             if config and 'database' in config:
                 db = config['database']
                 return {
-                    'host': db.get('host', '192.168.2.238'),
+                    'host': db.get('host', '127.0.0.1'),
                     'port': db.get('port', 6432),
                     'database': db.get('database', 'postgres'),
                     'user': db.get('user', 'postgres'),
@@ -37,11 +37,11 @@ class DatabaseManager:
 
     def __init__(self, host=None, port=None, database=None,
                  user=None, password=None):
-        self.host = host or _default_config.get('host', '192.168.2.238')
+        self.host = host or _default_config.get('host', '127.0.0.1')
         self.port = port or _default_config.get('port', 6432)
         self.database = database or _default_config.get('database', 'postgres')
         self.user = user or _default_config.get('user', 'postgres')
-        self.password = password or _default_config.get('password', 'chenly.1')
+        self.password = password or _default_config.get('password', '')
         self.connection = None
         self._query_lock = threading.RLock()
 

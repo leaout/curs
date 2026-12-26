@@ -5,7 +5,7 @@ version: 0.1.0
 
 # 数据库配置
 database:
-  host: 192.168.2.238
+  host: 127.0.0.1
   port: 6432
   database: postgres
   user: postgres
@@ -40,8 +40,8 @@ market_data:
 
 # 东方财富配置（broker: eastmoney 时使用）
 eastmoney:
-  account_no: ""      # 资金账号
-  password: ""        # 交易密码（敏感，请放 config.local.yml）
+  account_no: ''
+  password: ''
   session_file: "data/eastmoney_trader.session"  # 登录会话缓存（勿提交）
 
 # WhatsHot 公开网页上的同花顺热股榜（使用本机/Runner 的 Chrome 渲染）

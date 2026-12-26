@@ -1,5 +1,9 @@
 # Curs
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![GitHub stars](https://img.shields.io/github/stars/leaout/curs?style=social)](https://github.com/leaout/curs/stargazers)
+
 ### A 股热点研究与策略信号观察台
 
 把市场热点、公开行情、策略信号与智能体研究放在一个工作台中，帮助你更连贯地观察每天的市场变化。
@@ -25,6 +29,16 @@
 ### 智能体个股研究
 
 从热点股票进入个股研究，可按需调用本机 WorkBuddy Desktop Bridge 汇总分析结果。
+
+## 界面预览
+
+**热点股研究台**：热股榜、智能体逐股分析与研究报告
+
+![热点股研究台](docs/assets/finance-board.png)
+
+**策略信号**：信号机会列表、时间分布与触发记录
+
+![策略信号](docs/assets/signals.png)
 
 ## Quick Start
 

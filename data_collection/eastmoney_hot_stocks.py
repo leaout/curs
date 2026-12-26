@@ -19,7 +19,7 @@ from typing import List, Dict
 PROXY_CONFIG = {
     'enabled': True,
     'proxy_type': 'http',
-    'proxy_host': '192.168.100.1',
+    'proxy_host': '127.0.0.1',
     'proxy_port': '7890',
     'timeout': 10,
     'retry_times': 3,

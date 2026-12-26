@@ -1,5 +1,9 @@
 # Curs
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![GitHub stars](https://img.shields.io/github/stars/leaout/curs?style=social)](https://github.com/leaout/curs/stargazers)
+
 ### An A-share market research and strategy signal desk
 
 Bring market themes, public quotes, strategy signals, and AI-assisted research into one workspace for a clearer view of the trading day.
@@ -25,6 +29,16 @@ Use market breadth, limit-up records, and consecutive limit-up ladders to follow
 ### Research individual stocks with an agent
 
 Open a hot stock's research view and optionally use the local WorkBuddy Desktop Bridge to produce an AI-assisted analysis.
+
+## Preview
+
+**Hot-stock research desk**: hot-stock rankings, agent analysis and research reports
+
+![Hot-stock research desk](docs/assets/finance-board.png)
+
+**Strategy signals**: signal opportunities, time distribution and trigger records
+
+![Strategy signals](docs/assets/signals.png)
 
 ## Quick Start
 
